@@ -77,6 +77,7 @@ import java.util.Optional;
 
 @Service
 public class ProductService {
+
     @Autowired
     private ProductRepository productRepository;
 
@@ -86,48 +87,71 @@ public class ProductService {
     @Autowired
     private ProductMapper productMapper;
 
-    public List<ProductDto> getAllProducts(){
+    // Get all products
+    public List<ProductDto> getAllProducts() {
         return productRepository.findAll()
                 .stream()
                 .map(productMapper::toDto)
                 .toList();
     }
 
-    public Optional<ProductDto> findById(Integer id){
-        return productRepository.findById(id).map(productMapper::toDto);
+    // Find product by ID (String)
+    public Optional<ProductDto> findById(String id) {
+        return productRepository.findById(id)
+                .map(productMapper::toDto);
     }
 
-    public Product saveProduct(ProductInput productInput){
-        Optional<Product> optionalProduct = productRepository.findByCode(productInput.code());
-        if(optionalProduct.isPresent()){
+    // Create new product
+    public ProductDto saveProduct(ProductInput productInput) {
+        // Check for duplicate code
+        if (productRepository.findByCode(productInput.code()).isPresent()) {
             throw new NameDuplicateException("Product Code already exists");
         }
 
-        Product product = productMapper.toEntity(productInput);
-        Optional<Category> category = categoryRepository.findById(productInput.categoryId());
-        product.setCategory(category.orElseThrow());
+        Product product = new Product();
+        product.setProductId(productInput.productId()); // now manual
+        product.setProductName(productInput.productName());
+        product.setCode(productInput.code());
 
-        return productRepository.save(product);
+        Category category = categoryRepository.findById(productInput.categoryId())
+                .orElseThrow(() -> new RuntimeException("Category not found"));
+        product.setCategory(category);
+
+        Product saved = productRepository.save(product);
+        return productMapper.toDto(saved);
     }
 
-    public Product update(Integer id, ProductInput newProd){
-        Optional<Product> productOpt = productRepository.findById(id);
-        if(productOpt.isPresent()){
-            Product existProduct = productOpt.get();
-            existProduct.setProductName(newProd.productName());
-            existProduct.setCode(newProd.code());
+    // Update existing product
+    public ProductDto updateProduct(String id, ProductInput newProd) {
+        Product existProduct = productRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Product not found"));
 
-            Optional<Category> category = categoryRepository.findById(newProd.categoryId());
-            existProduct.setCategory(category.orElseThrow());
+        // Check if updating code conflicts with another product
+        productRepository.findByCode(newProd.code()).ifPresent(p -> {
+            if (!p.getProductId().equals(id)) {
+                throw new NameDuplicateException("Product Code already exists");
+            }
+        });
 
-            return productRepository.save(existProduct);
-        } else {
-            throw new RuntimeException("Item Not Found");
+        existProduct.setProductName(newProd.productName());
+        existProduct.setCode(newProd.code());
+
+        Category category = categoryRepository.findById(newProd.categoryId())
+                .orElseThrow(() -> new RuntimeException("Category not found"));
+        existProduct.setCategory(category);
+
+        Product updated = productRepository.save(existProduct);
+        return productMapper.toDto(updated);
+    }
+
+    // Delete product
+    public boolean deleteById(String id) {
+        if (!productRepository.existsById(id)) {
+            throw new RuntimeException("Product not found");
         }
-    }
-
-    public Boolean deleteById(Integer id){
         productRepository.deleteById(id);
         return true;
     }
 }
+
+

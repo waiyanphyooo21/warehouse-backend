@@ -8,7 +8,6 @@
 //public interface ProductMapper {
 //    Product toEntity(ProductInput dto);
 //}
-
 package com.pearl.warehouse.mapper;
 
 import com.pearl.warehouse.dto.ProductDto;
@@ -19,14 +18,15 @@ import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring")
 public interface ProductMapper {
+
     // Convert Input → Entity
     @Mapping(target = "category.id", source = "categoryId")
     Product toEntity(ProductInput dto);
 
     // Convert Entity → Dto
-    @Mapping(target = "id", source = "productId")
-    @Mapping(target = "productName", source = "productName")
-    @Mapping(target = "code", source = "code")
-    @Mapping(target = "categoryId", source = "category.id")
+    @Mapping(source = "productId", target = "productId")  // map entity.productId → dto.productId
+    @Mapping(source = "productName", target = "productName")
+    @Mapping(source = "code", target = "code")
+    @Mapping(source = "category.id", target = "categoryId")
     ProductDto toDto(Product entity);
 }

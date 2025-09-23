@@ -55,14 +55,12 @@ package com.pearl.warehouse.controller;
 
 import com.pearl.warehouse.dto.ProductDto;
 import com.pearl.warehouse.dto.input.ProductInput;
-import com.pearl.warehouse.model.Product;
 import com.pearl.warehouse.service.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/products")
@@ -72,37 +70,41 @@ public class ProductController {
     private ProductService productService;
 
     @GetMapping("/greeting")
-    public ResponseEntity<ProductDto> greeting(){
+    public ResponseEntity<ProductDto> greeting() {
         ProductDto item1 = new ProductDto();
-        item1.setId(1);
-        item1.setCode("001");
+        item1.setProductId(1); // example manual ID
         item1.setProductName("Item 1");
+        item1.setCode("001");
         item1.setCategoryId(100);
         return ResponseEntity.ok(item1);
     }
 
     @GetMapping("/list")
-    public List<ProductDto> getAllProducts(){
+    public List<ProductDto> getAllProducts() {
         return productService.getAllProducts();
     }
 
-    @GetMapping("{id}")
-    public Optional<ProductDto> getProductById(@PathVariable(value="id") Integer id){
-        return productService.findById(id);
+    @GetMapping("/{productId}")
+    public ProductDto getProductById(@PathVariable String productId) {
+        return productService.findById(productId)
+                .orElseThrow(() -> new RuntimeException("Product not found"));
     }
 
     @PostMapping("/save")
-    public Product saveProduct(@RequestBody ProductInput productInput){
+    public ProductDto saveProduct(@RequestBody ProductInput productInput) {
         return productService.saveProduct(productInput);
     }
 
-    @PutMapping("/update/{id}")
-    public Product updateProduct(@PathVariable(value="id") Integer productId,@RequestBody ProductInput productInput){
-        return productService.update(productId,productInput);
+    @PutMapping("/update/{productId}")
+    public ProductDto updateProduct(@PathVariable String productId, @RequestBody ProductInput productInput) {
+        return productService.updateProduct(productId, productInput);
     }
 
-    @DeleteMapping("/delete/{id}")
-    public Boolean deleteProduct(@PathVariable Integer id){
-        return productService.deleteById(id);
+    @DeleteMapping("/delete/{productId}")
+    public Boolean deleteProduct(@PathVariable String productId) {
+        return productService.deleteById(productId);
     }
 }
+
+
+

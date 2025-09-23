@@ -21,21 +21,20 @@
 //
 //    private String itemCode;
 //}
-
 package com.pearl.warehouse.dto;
 
 public class ProductDto {
-    private Integer id;
+    private Integer productId;  // Integer now
     private String productName;
     private String code;
     private Integer categoryId;
 
     // --- getters and setters ---
-    public Integer getId() {
-        return id;
+    public Integer getProductId() {
+        return productId;
     }
-    public void setId(Integer id) {
-        this.id = id;
+    public void setProductId(Integer productId) {
+        this.productId = productId;
     }
 
     public String getProductName() {
@@ -59,3 +58,5 @@ public class ProductDto {
         this.categoryId = categoryId;
     }
 }
+
+
